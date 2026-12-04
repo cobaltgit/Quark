@@ -11,22 +11,22 @@ OPT="/mnt/SDCARD/Emus/.emu_setup/opts/${EMU}.opt"
 case "$EMU" in
     "FC"|"FDS")
         case "$CORE" in
-            "fceumm") NEW_CORE="armnes" DISPLAY="Core: armNES" ;;
-            "armnes") NEW_CORE="nestopia" DISPLAY="Core: Nestopia" ;;
+            "fceumm") NEW_CORE="arq_nes" DISPLAY="Core: arqNES" ;;
+            "arq_nes") NEW_CORE="nestopia" DISPLAY="Core: Nestopia" ;;
             "nestopia") NEW_CORE="fceumm" DISPLAY="Core: FCEUmm" ;;
         esac
         ;;
     "GB"|"GBC")
         case "$CORE" in
-            "gambatte") NEW_CORE="armgba" DISPLAY="Core: armGBA" ;;
-            "armgba") NEW_CORE="mgba" DISPLAY="Core: mGBA" ;;
+            "gambatte") NEW_CORE="arq_gba" DISPLAY="Core: arqGBA" ;;
+            "arq_gba") NEW_CORE="mgba" DISPLAY="Core: mGBA" ;;
             "mgba") NEW_CORE="gambatte" DISPLAY="Core: Gambatte" ;;
         esac
         ;;
     "GBA")
         case "$CORE" in
-            "gpsp") NEW_CORE="armgba" DISPLAY="Core: armGBA" ;;
-            "armgba") NEW_CORE="mgba" DISPLAY="Core: mGBA" ;;
+            "gpsp") NEW_CORE="arq_gba" DISPLAY="Core: arqGBA" ;;
+            "arq_gba") NEW_CORE="mgba" DISPLAY="Core: mGBA" ;;
             "mgba") NEW_CORE="gpsp" DISPLAY="Core: gpSP" ;;
         esac
         ;;
