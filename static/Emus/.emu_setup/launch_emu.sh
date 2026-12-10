@@ -27,7 +27,7 @@ run_retroarch() {
             NET_PARAM=
         else
             case "$CORE" in
-                a5200|ardens|atari800|bluemsx|dosbox_pure|easyrpg|ecwolf|fake08|fbalpha2012_cps3|freechaf|freeintv|fuse|gametank|gw|hatari|neocd|pcsx_rearmed|pokemini|potator|prboom|prosystem|px68k|tic80|tyrquake|uae4arm|vice_x64|vice_xvic)
+                a5200|ardens|atari800|bluemsx|dosbox_pure|easyrpg|ecwolf|fake08|fbalpha2012_cps3|freechaf|freeintv|fuse|gametank|gw|hatari|neocd|pokemini|potator|prboom|prosystem|px68k|tic80|tyrquake|uae4arm|vice_x64|vice_xvic)
                     NET_PARAM= ;;
             esac
         fi
@@ -110,25 +110,49 @@ run_ffplay() {
     rm -f /tmp/stay_awake
 }
 
+run_pcsx() {
+    export HOME="$EMU_DIR"
+
+    PCSX_DIR="$EMU_DIR/pcsx"
+    export LD_LIBRARY_PATH="$PCSX_DIR/lib:$LD_LIBRARY_PATH"
+    export SDL_VIDEO_FBCON_ROTATION="CCW"
+
+    cd "$PCSX_DIR"
+
+    ./pcsx -cdfile "$ROM_FILE"
+}
+
 ROM_FILE="$(readlink -f "$1")"
 
-if [ "$CPU_MODE" = "smart" ]; then
-    { # speed up game launch
-        set_cpuclock --mode performance
-        sleep 5
-        set_cpuclock --mode smart --min-freq $CPU_MIN_FREQ
-    } &
-else
-    set_cpuclock --mode "$CPU_MODE"
-fi
+case "$CPU_MODE" in
+    smart)
+        { # speed up game launch
+            set_cpuclock --mode performance
+            sleep 5
+            set_cpuclock --mode smart --min-freq $CPU_MIN_FREQ
+        } &
+        ;;
+    *) set_cpuclock --mode "$CPU_MODE" ;;
+esac
 
 case "$EMU" in
     "EBOOKS") run_ebook ;;
-    "MP3") run_mp3 ;;
-    "OPENBOR") run_openbor ;;
-    "PORTS") run_port ;;
-    "PICO8") run_pico8 ;;
     "MEDIA"|"MP3") run_ffplay ;;
+    "OPENBOR") run_openbor ;;
+    "PICO8") run_pico8 ;;
+    "PORTS") run_port ;;
+    "PS")
+        case "$CORE" in
+            "pcsx_rearmed-sa")
+                if [ "${ROM_FILE##*.}" = "m3u" ]; then
+                    display -d 1500 -t "PCSX standalone does not support reading M3U files."
+                    exit 1
+                fi
+                run_pcsx
+                ;;
+            "pcsx_rearmed") run_retroarch ;;
+        esac
+        ;;
     *) run_retroarch ;;
 esac
 

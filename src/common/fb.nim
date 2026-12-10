@@ -1,5 +1,5 @@
 import std/posix
-import nimPNG
+import ffi/stb/stb_image
 
 const
   FbWidth* = 240
@@ -44,34 +44,28 @@ proc fbclear*() =
 
   zeroMem(fbMap, FbSize)
 
-proc fbscreenshot*(output: string) =
-  let fbFile = system.open("/dev/fb0", fmRead)
-  defer: fbFile.close()
-
-  var fbData: array[FbSize, uint8]
-  let bytesRead = fbFile.readBuffer(addr fbData[0], fbData.len)
-
-  if bytesRead != fbData.len:
-    raise newException(IOError, "Failed to read complete framebuffer data")
-
-  var rotatedPixels = newSeqUninit[uint8](FbPixels * 4)
+proc fbscreenshot*(fbMap: pointer, output: string) =
+  let fbData = cast[ptr UncheckedArray[uint16]](fbMap)
+  var rotatedPixels = newSeqUninit[uint32](FbPixels)
 
   for x in 0..<FbWidth:
     let colBase = x * FbHeight
-    var srcBase = x * 2
+    var srcBase = x
 
     for y in 0..<FbHeight:
-      let pixel = uint16(fbData[srcBase]) or (uint16(fbData[srcBase + 1]) shl 8)
-      srcBase += FbWidth * 2
+      let pixel = fbData[srcBase]
+      srcBase += FbWidth
 
-      let r = (pixel shr 11) and 0x1F
-      let g = (pixel shr 5) and 0x3F
-      let b = pixel and 0x1F
+      rotatedPixels[colBase + FbHeight - 1 - y] = uint32(FiveToEight[(pixel shr 11) and 0x1F]) or
+        (uint32(SixToEight[(pixel shr 5) and 0x3F]) shl 8) or
+        (uint32(FiveToEight[pixel and 0x1F]) shl 16) or
+        0xFF000000'u32
 
-      let dstIdx = (colBase + FbHeight - 1 - y) * 4
-      rotatedPixels[dstIdx] = FiveToEight[r]
-      rotatedPixels[dstIdx + 1] = SixToEight[g]
-      rotatedPixels[dstIdx + 2] = FiveToEight[b]
-      rotatedPixels[dstIdx + 3] = 255
-
-  discard savePNG32(output, rotatedPixels, FbHeight, FbWidth)
+  discard stbi_write_png(
+    cstring(output),
+    cint(FbHeight),
+    cint(FbWidth),
+    cint(4),
+    addr rotatedPixels[0],
+    cint(FbHeight * 4)
+  )

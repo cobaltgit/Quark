@@ -1,5 +1,7 @@
 a5200
 ardens
+arq_gba
+arq_nes
 atari800
 bluemsx
 cap32
@@ -23,7 +25,6 @@ gw
 handy
 hatari
 km_mame2003_xtreme_amped
-libgametank
 mame2003_plus
 mednafen_ngp
 mednafen_supergrafx
