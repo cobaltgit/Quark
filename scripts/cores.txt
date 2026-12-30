@@ -44,6 +44,7 @@ race
 snes9x2005_plus
 snes9x
 stella2014
+superwhizkid
 tic80
 tyrquake
 vice_x64
